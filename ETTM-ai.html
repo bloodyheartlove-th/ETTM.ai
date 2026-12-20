@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ETTM.ai</title>
+<meta name="description" content="ETTM.ai (Everything This AI Making) AI เพื่อนสนิทที่ตอบได้แทบทุกเรื่อง ค้นข้อมูลบนเว็บ ดูรูปและไฟล์ที่ส่งไป ช่วยหาเพลงบน YouTube และอ่านคำตอบออกเสียงให้ฟัง">
+<meta name="theme-color" content="#0b8a84">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ETTM.ai - AI เพื่อนคุยที่ตอบได้ทุกเรื่อง">
+<meta property="og:description" content="พิมพ์หรือพูดถาม ส่งรูปให้ดู ค้นเว็บ หาเพลง และฟังคำตอบอ่านออกเสียง">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ETTM.ai","alternateName":"Everything This AI Making","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":"th","description":"AI เพื่อนสนิทที่ตอบได้แทบทุกเรื่อง ค้นเว็บ ดูรูป หาเพลง และอ่านคำตอบออกเสียง"}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%230b8a84'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23e8a317'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600&family=Prompt:wght@500;600;700&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #eef3f6; --surface: #ffffff; --surface-2: #e2ebf0; --fg: #12202b; --muted: #55697a;
+  --line: #cfdce4; --accent: #0b8a84; --on-accent: #ffffff; --spark: #e8a317; --warn: #c4410c;
+  --font-display: "Prompt", "Noto Sans Thai", system-ui, sans-serif;
+  --font-body: "Noto Sans Thai", "Prompt", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0d1a22; --surface: #152732; --surface-2: #1d3441; --fg: #e6eef3; --muted: #93a8b6;
+    --line: #29414f; --accent: #3cc7bf; --on-accent: #062321; --spark: #f2b632; --warn: #ff8a5c;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(16px, env(safe-area-inset-left, 0px));
+  display: flex; flex-direction: column;
+}
+.shell { width: 100%; max-width: 760px; margin: 0 auto; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 12px; padding-block: 14px 10px; flex-wrap: wrap; }
+.orb { position: relative; width: 48px; height: 48px; flex: none; }
+.orb::before, .orb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; }
+.orb::before { background: var(--accent); }
+.orb::after { background: var(--accent); opacity: 0; }
+.orb i { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--spark); z-index: 1; }
+.orb[data-mode="thinking"] i { animation: spin 1s linear infinite; border-radius: 35%; }
+.orb[data-mode="speaking"]::after { animation: ring 1.1s ease-out infinite; }
+.orb[data-mode="listening"]::after { animation: ring 1.6s ease-out infinite; background: var(--spark); }
+.orb[data-mode="speaking"] i { animation: beat .5s ease-in-out infinite alternate; }
+@keyframes ring { 0% { transform: scale(1); opacity: .5 } 100% { transform: scale(1.9); opacity: 0 } }
+@keyframes beat { to { transform: scale(1.35) } }
+@keyframes spin { to { transform: rotate(360deg) } }
+.brand { flex: 1; min-width: 0; }
+.brand h1 { margin: 0; font: 700 1.5rem/1.1 var(--font-display); letter-spacing: .02em; }
+.brand .tld { color: var(--accent); }
+.brand p { margin: 2px 0 0; font-size: .8rem; color: var(--muted); letter-spacing: .03em; }
+.head-right { display: flex; align-items: center; gap: 8px; }
+.credit { font-size: .8rem; line-height: 1.25; text-align: right; color: var(--muted); }
+.credit b { display: block; font: 600 1rem/1.2 var(--font-display); color: var(--fg); font-variant-numeric: tabular-nums; }
+.credit.low b { color: var(--warn); }
+.snd { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--accent); display: grid; place-items: center; cursor: pointer; }
+.snd svg { width: 22px; height: 22px; }
+.snd .off { display: none; }
+.snd[aria-pressed="false"] { color: var(--muted); background: var(--surface-2); }
+.snd[aria-pressed="false"] .on { display: none; }
+.snd[aria-pressed="false"] .off { display: block; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: .85rem; color: var(--muted); }
+.tools label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.tools select { min-width: 0; max-width: 100%; font: inherit; font-size: .85rem; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; }
+#install { font: inherit; font-size: .8rem; color: var(--on-accent); background: var(--accent); border: 0; border-radius: 8px; padding: 4px 12px; cursor: pointer; }
+
+.keybox { background: var(--surface); border: 1px solid var(--spark); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; font-size: .88rem; }
+.keybox p { margin: 0 0 8px; }
+.keybox .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.keybox input { flex: 1; min-width: 0; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.keybox button, #keyBtn { font: inherit; font-size: .85rem; color: var(--on-accent); background: var(--accent); border: 0; border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+#keyBtn { color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 3px 10px; font-size: .8rem; }
+.keybox small { display: block; color: var(--muted); margin-top: 8px; font-size: .75rem; line-height: 1.5; }
+.testrow { display: inline-flex; align-items: center; gap: 8px; }
+.testrow button { font: inherit; font-size: .8rem; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 3px 10px; cursor: pointer; }
+#log { flex: 1; min-height: 0; overflow-y: auto; padding-block: 16px; display: flex; flex-direction: column; gap: 14px; }
+.msg { max-width: 88%; display: flex; flex-direction: column; gap: 4px; }
+.msg.me { align-self: flex-end; align-items: flex-end; }
+.bubble { margin: 0; padding: 10px 14px; border-radius: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.me .bubble { background: var(--accent); color: var(--on-accent); border-bottom-right-radius: 4px; }
+.ai .bubble { background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.bubble.err { border-color: var(--spark); }
+.thumbs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.thumbs img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+.filechip { font-size: .8rem; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 3px 10px; max-width: 100%; overflow-wrap: anywhere; }
+.dots span { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: var(--muted); animation: blink 1s infinite; }
+.dots span:nth-child(2) { animation-delay: .15s } .dots span:nth-child(3) { animation-delay: .3s }
+@keyframes blink { 0%, 100% { opacity: .25 } 50% { opacity: 1 } }
+.say { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: .8rem; color: var(--muted); background: none; border: 0; padding: 2px 4px; cursor: pointer; border-radius: 6px; }
+.say:hover { color: var(--accent); }
+.sources { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .75rem; color: var(--muted); }
+.sources a, .yt a { color: var(--accent); text-decoration: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 2px 10px; overflow-wrap: anywhere; }
+.sources a:hover, .yt a:hover { border-color: var(--accent); }
+.yt { display: flex; flex-wrap: wrap; gap: 6px; }
+.yt a { font-size: .85rem; padding: 4px 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: inherit; font-size: .9rem; color: var(--fg); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.note { font-size: .8rem; color: var(--muted); padding-bottom: 6px; }
+.note:empty { display: none; }
+.tray { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 8px; }
+.tray:empty { display: none; }
+.att { display: flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; max-width: 100%; }
+.att img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; display: block; }
+.att .nm { font-size: .8rem; padding: 0 6px 0 8px; overflow-wrap: anywhere; max-width: 180px; }
+.att button { border: 0; background: var(--surface-2); color: var(--fg); width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font: inherit; line-height: 1; flex: none; }
+form { position: relative; display: flex; align-items: flex-end; gap: 8px; padding-block: 10px 6px; border-top: 1px solid var(--line); }
+textarea { flex: 1; min-width: 0; resize: none; font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; max-height: 140px; }
+textarea::placeholder { color: var(--muted); }
+.btn { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; font: inherit; }
+.btn svg { width: 22px; height: 22px; }
+.send { background: var(--accent); color: var(--on-accent); }
+.plus, .mic { background: var(--surface-2); color: var(--fg); border: 1px solid var(--line); }
+.mic[aria-pressed="true"] { background: var(--spark); color: #1b1300; border-color: var(--spark); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.menu { position: absolute; left: 0; bottom: 64px; z-index: 5; min-width: 220px; max-width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 6px; display: flex; flex-direction: column; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
+.menu[hidden] { display: none; }
+.menu button { display: flex; align-items: center; gap: 10px; font: inherit; color: var(--fg); background: none; border: 0; text-align: left; padding: 10px 12px; border-radius: 10px; cursor: pointer; }
+.menu button:hover { background: var(--surface-2); }
+.menu svg { width: 20px; height: 20px; color: var(--accent); flex: none; }
+.menu small { display: block; color: var(--muted); font-size: .72rem; line-height: 1.2; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--spark); outline-offset: 2px; }
+footer { font-size: .72rem; color: var(--muted); text-align: center; padding-bottom: 8px; }
+@media (prefers-reduced-motion: reduce) { .orb *, .orb::after, .dots span { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="orb" id="orb" data-mode="idle" aria-hidden="true"><i></i></div>
+    <div class="brand">
+      <h1>ETTM<span class="tld">.ai</span></h1>
+      <p>Everything This AI Making</p>
+    </div>
+    <div class="head-right">
+      <div class="credit" id="credit" title="เครดิตรายสัปดาห์ รีเซ็ตทุกวันจันทร์">
+        <span>เครดิตเหลือ</span>
+        <b id="creditNum">…</b>
+      </div>
+      <button class="snd" id="snd" type="button" aria-pressed="true" aria-label="เสียงอ่านคำตอบอัตโนมัติ เปิดอยู่ กดเพื่อปิด" title="เสียงอ่านคำตอบอัตโนมัติ">
+        <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="keybox" id="keybox" hidden>
+    <p><b>ใส่ API key ก่อนใช้งาน</b> ขอได้ที่ console.anthropic.com แล้วสร้างคีย์ในหน้า API Keys</p>
+    <div class="row">
+      <input type="password" id="keyInput" placeholder="sk-ant-..." autocomplete="off" aria-label="Anthropic API key">
+      <button type="button" id="keySave">บันทึก</button>
+    </div>
+    <small>คีย์จะถูกเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น และส่งตรงไปยัง Anthropic ไม่ผ่านใคร ห้ามส่งไฟล์นี้ต่อหลังใส่คีย์ในเครื่องอื่น เพราะใครเปิดไฟล์ในเครื่องที่บันทึกคีย์ไว้ก็ใช้คีย์ได้ ค่า AI ทุกคำถามคิดกับบัญชีของคุณ</small>
+  </div>
+
+  <div class="tools" id="tools">
+    <label id="voiceWrap">เสียงอ่าน <select id="voice"></select></label>
+    <label id="langWrap">พูดภาษา <select id="lang"><option value="th-TH">ไทย</option><option value="en-US">English</option></select></label>
+    <button type="button" id="keyBtn">เปลี่ยน API key</button>
+    <span class="testrow"><button type="button" id="testVoice">ทดสอบเสียง</button><span id="voiceNote"></span></span>
+  </div>
+
+  <main id="log" aria-live="polite">
+    <div class="msg ai">
+      <p class="bubble">สวัสดี เราคือ ETTM.ai เพื่อนคุยที่ตอบได้แทบทุกเรื่อง ค้นข้อมูลบนเว็บให้ได้ ช่วยหาเพลงบน YouTube ได้ พิมพ์ถามได้เลย หรือกด + เพื่อถ่ายรูปหรือแนบไฟล์ให้ดู กดไมค์เพื่อพูดก็ได้ เราจะอ่านคำตอบให้ฟังอัตโนมัติ ปิดเสียงได้ที่ปุ่มลำโพงด้านบน</p>
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip" type="button">เล่าเรื่องตลกให้ฟังหน่อย</button>
+      <button class="chip" type="button">อธิบายหลุมดำแบบง่าย ๆ</button>
+      <button class="chip" type="button">หาเพลงเศร้าฟังสบาย ๆ ใน YouTube ให้หน่อย</button>
+      <button class="chip" type="button">สอนประโยคภาษาอังกฤษสั้น ๆ ไว้ทักทาย</button>
+    </div>
+  </main>
+
+  <div class="note" id="note" role="status"></div>
+  <div class="tray" id="tray"></div>
+
+  <form id="form" autocomplete="off">
+    <div class="menu" id="menu" hidden>
+      <button type="button" id="mCam">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        <span>ถ่ายภาพ<small>เปิดกล้องแล้วส่งให้ดู</small></span>
+      </button>
+      <button type="button" id="mImg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 9"/></svg>
+        <span>รูปภาพจากเครื่อง<small>JPEG PNG WebP GIF</small></span>
+      </button>
+      <button type="button" id="mDoc">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg>
+        <span>ไฟล์ข้อความ<small>txt csv json โค้ด ฯลฯ</small></span>
+      </button>
+    </div>
+    <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="fImg" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+    <input type="file" id="fDoc" accept="text/*,.txt,.md,.csv,.tsv,.json,.log,.xml,.yml,.yaml,.html,.css,.js,.ts,.py,.java,.c,.cpp,.sql,.sh" multiple hidden>
+
+    <button class="btn plus" id="plus" type="button" aria-label="แนบรูปหรือไฟล์" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button class="btn mic" id="mic" type="button" aria-label="พูดแทนการพิมพ์ แตะอีกครั้งเพื่อส่ง" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+    <textarea id="input" rows="1" placeholder="ถามอะไรก็ได้" aria-label="ข้อความ"></textarea>
+    <button class="btn send" id="send" type="submit" aria-label="ส่ง">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 20 4l-4 16-4-7z"/></svg>
+    </button>
+  </form>
+  <footer>ข้อความล้วน 0.1 เครดิต · ข้อความที่มีรูป 2 เครดิต · ตอบโดย Claude จาก Anthropic คำถามอาจถูกส่งไปค้นเว็บ จึงไม่ควรใส่ข้อมูลส่วนตัว ข้อมูลสำคัญควรตรวจสอบซ้ำ</footer>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var log = $("log"), input = $("input"), sendBtn = $("send"), orb = $("orb"), micBtn = $("mic"),
+      note = $("note"), tray = $("tray"), menu = $("menu"), plusBtn = $("plus");
+  var history = [], busy = false, speaking = false, listening = false, att = [];
+  var TOTAL = 10000, TXT_COST = 1, IMG_COST = 20;   // units of 0.1 credit: 1,000 credits a week on this device
+  var MAX_FILE_CHARS = 60000, MAX_FILES = 3, MAX_IMAGES = 4;
+
+  function setMode(m) { orb.dataset.mode = m; }
+  function refreshMode() { setMode(busy ? "thinking" : speaking ? "speaking" : listening ? "listening" : "idle"); }
+  function scrollDown() { log.scrollTop = log.scrollHeight; }
+  function say(t) { note.textContent = t || ""; }
+
+  /* ---------- credits (per device) ---------- */
+  function weekKey() {
+    var d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  var wallet = { used: 0, week: weekKey() };
+  try { var raw = JSON.parse(localStorage.getItem("ettm-wallet") || "null"); if (raw && raw.week === wallet.week) wallet.used = Number(raw.used) || 0; } catch (e) {}
+  function fmt(u) { return (Math.round(u) / 10).toFixed(1).replace(/\.0$/, ""); }
+  function rollover() { var k = weekKey(); if (wallet.week !== k) { wallet.week = k; wallet.used = 0; } }
+  function renderCredits() {
+    rollover();
+    var left = Math.max(0, TOTAL - wallet.used);
+    $("creditNum").textContent = fmt(left);
+    $("credit").classList.toggle("low", left < TOTAL * 0.1);
+  }
+  function saveWallet() { try { localStorage.setItem("ettm-wallet", JSON.stringify(wallet)); } catch (e) {} }
+  renderCredits();
+
+  /* ---------- speech out ---------- */
+  var synth = window.speechSynthesis, voiceSel = $("voice"), sndBtn = $("snd"), soundOn = true, utterKeep = [];
+  try { if (localStorage.getItem("ettm-sound") === "0") soundOn = false; } catch (e) {}
+  function drawSound() {
+    sndBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    sndBtn.setAttribute("aria-label", soundOn ? "เสียงอ่านคำตอบอัตโนมัติ เปิดอยู่ กดเพื่อปิด" : "เสียงอ่านคำตอบอัตโนมัติ ปิดอยู่ กดเพื่อเปิด");
+  }
+  drawSound();
+  sndBtn.addEventListener("click", function () {
+    soundOn = !soundOn; drawSound();
+    try { localStorage.setItem("ettm-sound", soundOn ? "1" : "0"); } catch (e) {}
+    if (!soundOn && synth) { try { synth.cancel(); } catch (e) {} speaking = false; refreshMode(); }
+  });
+  function vnote(t) { $("voiceNote").textContent = t || ""; }
+  function loadVoices() {
+    if (!synth) return;
+    var vs = synth.getVoices().slice().sort(function (a, b) {
+      var at = /^th/i.test(a.lang) ? 0 : 1, bt = /^th/i.test(b.lang) ? 0 : 1;
+      return at - bt || a.name.localeCompare(b.name);
+    });
+    var cur = voiceSel.value;
+    voiceSel.textContent = "";
+    var auto = document.createElement("option"); auto.value = ""; auto.textContent = "อัตโนมัติ"; voiceSel.appendChild(auto);
+    vs.forEach(function (v) { var o = document.createElement("option"); o.value = v.voiceURI; o.textContent = v.name + " (" + v.lang + ")"; voiceSel.appendChild(o); });
+    voiceSel.value = cur;
+  }
+  if (!synth) { $("voiceWrap").hidden = true; $("testVoice").hidden = true; sndBtn.hidden = true; }
+  else { loadVoices(); synth.onvoiceschanged = loadVoices; }
+  function chunkText(text) {
+    var parts = text.replace(/[*_`#]/g, "").split(/(?<=[.!?。\n])\s*|\s{2,}/).filter(function (s) { return s.trim(); }), out = [];
+    parts.forEach(function (p) {
+      while (p.length > 160) { var cut = p.lastIndexOf(" ", 160); if (cut < 60) cut = 160; out.push(p.slice(0, cut)); p = p.slice(cut); }
+      if (p.trim()) out.push(p);
+    });
+    return out;
+  }
+  function speak(text) {
+    if (!synth || !text) return;
+    try {
+      synth.cancel(); try { synth.resume(); } catch (e) {}
+      utterKeep = [];
+      var lang = /[\u0E00-\u0E7F]/.test(text) ? "th-TH" : "en-US";
+      var vs = synth.getVoices(), pick = null;
+      if (voiceSel.value) pick = vs.find(function (v) { return v.voiceURI === voiceSel.value; });
+      if (!pick) pick = vs.find(function (v) { return v.lang.replace("_", "-").toLowerCase().indexOf(lang.slice(0, 2)) === 0; });
+      vnote(!pick && vs.length && lang === "th-TH" ? "อุปกรณ์นี้ไม่มีเสียงภาษาไทย ติดตั้งเสียงไทยในการตั้งค่า Text-to-speech ของอุปกรณ์ แล้วโหลดหน้านี้ใหม่" : "");
+      var chunks = chunkText(text);
+      chunks.forEach(function (c, i) {
+        var u = new SpeechSynthesisUtterance(c);
+        u.lang = pick ? pick.lang : lang;
+        if (pick) u.voice = pick;
+        if (i === 0) u.onstart = function () { speaking = true; refreshMode(); };
+        u.onerror = function (ev) {
+          if (ev && ev.error && ev.error !== "canceled" && ev.error !== "interrupted") {
+            speaking = false; refreshMode();
+            vnote(ev.error === "not-allowed" ? "เบราว์เซอร์ไม่อนุญาตให้เล่นเสียง ลองกด ทดสอบเสียง หรือ ฟังอีกครั้ง" : "เล่นเสียงไม่สำเร็จ (" + ev.error + ")");
+          }
+        };
+        if (i === chunks.length - 1) u.onend = function () { speaking = false; refreshMode(); };
+        utterKeep.push(u); synth.speak(u);
+      });
+    } catch (e) { speaking = false; refreshMode(); vnote("เล่นเสียงไม่ได้ในเบราว์เซอร์นี้"); }
+  }
+  $("testVoice").addEventListener("click", function () {
+    soundOn = true; drawSound(); try { localStorage.setItem("ettm-sound", "1"); } catch (e) {}
+    speak("สวัสดี นี่คือเสียงทดสอบของ ETTM dot A I");
+  });
+
+  /* ---------- speech in (browser dictation) ---------- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, micSend = false, baseText = "";
+  if (!SR) { micBtn.hidden = true; $("langWrap").hidden = true; }
+  else {
+    micBtn.hidden = false;
+    micBtn.addEventListener("click", function () {
+      if (listening) { micSend = true; try { rec.stop(); } catch (e) {} return; }
+      if (synth) try { synth.cancel(); } catch (e) {}
+      rec = new SR(); rec.lang = $("lang").value; rec.interimResults = true; rec.continuous = true;
+      baseText = input.value; micSend = false;
+      rec.onresult = function (e) {
+        var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+        input.value = (baseText ? baseText + " " : "") + t; autosize();
+      };
+      rec.onerror = function (e) {
+        if (e.error === "not-allowed" || e.error === "service-not-allowed") say("เบราว์เซอร์ไม่อนุญาตให้ใช้ไมค์ กดไอคอนแม่กุญแจข้างชื่อเว็บแล้วอนุญาตไมค์");
+        else if (e.error !== "no-speech" && e.error !== "aborted") say("ฟังเสียงไม่สำเร็จ (" + e.error + ") ลองพิมพ์แทนได้");
+      };
+      rec.onstart = function () { listening = true; micBtn.setAttribute("aria-pressed", "true"); refreshMode(); };
+      rec.onend = function () {
+        listening = false; micBtn.setAttribute("aria-pressed", "false"); refreshMode();
+        if (micSend && input.value.trim()) ask(input.value);
+        micSend = false;
+      };
+      try { rec.start(); } catch (e) {}
+    });
+  }
+
+  /* ---------- chat rendering ---------- */
+  function addMsg(role, text, thumbs, names) {
+    var wrap = document.createElement("div"); wrap.className = "msg " + (role === "user" ? "me" : "ai");
+    if (thumbs && thumbs.length) {
+      var t = document.createElement("div"); t.className = "thumbs";
+      thumbs.forEach(function (u) { var im = document.createElement("img"); im.alt = "รูปที่แนบ"; im.src = u; t.appendChild(im); });
+      wrap.appendChild(t);
+    }
+    (names || []).forEach(function (n) { var c = document.createElement("span"); c.className = "filechip"; c.textContent = n; wrap.appendChild(c); });
+    var b = null;
+    if (text || role !== "user") { b = document.createElement("p"); b.className = "bubble"; b.textContent = text; wrap.appendChild(b); }
+    log.appendChild(wrap); scrollDown();
+    return { wrap: wrap, bubble: b };
+  }
+  function addSayButton(m, getText) {
+    if (!synth) return;
+    var s = document.createElement("button"); s.type = "button"; s.className = "say";
+    s.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>ฟังอีกครั้ง</span>';
+    s.addEventListener("click", function () { speak(getText()); });
+    m.wrap.appendChild(s);
+  }
+  function stripMarks(t) { return t.replace(/\[\[YT:[^\]]*\]\]/g, "").replace(/\[\[YT:[^\]]*$/, "").replace(/\[\[?$/, "").trim(); }
+  function parseAnswer(t) {
+    var songs = [], re = /\[\[YT:\s*([^\]]+?)\s*\]\]/g, m;
+    while ((m = re.exec(t)) && songs.length < 6) songs.push(m[1]);
+    return { clean: stripMarks(t), songs: songs };
+  }
+
+  /* ---------- attachments ---------- */
+  function drawTray() {
+    tray.textContent = "";
+    att.forEach(function (a, i) {
+      var el = document.createElement("div"); el.className = "att";
+      if (a.kind === "image") { var im = document.createElement("img"); im.alt = a.name; im.src = a.url; el.appendChild(im); }
+      var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = a.name; el.appendChild(nm);
+      var x = document.createElement("button"); x.type = "button"; x.setAttribute("aria-label", "เอา " + a.name + " ออก"); x.textContent = "×";
+      x.addEventListener("click", function () { att.splice(i, 1); drawTray(); });
+      el.appendChild(x); tray.appendChild(el);
+    });
+  }
+  function isTextFile(f) {
+    return /^text\//.test(f.type) || /json|xml|javascript/.test(f.type) || /\.(txt|md|csv|tsv|json|log|xml|ya?ml|html?|css|js|ts|py|java|c|cpp|sql|sh)$/i.test(f.name);
+  }
+  function shrinkImage(file) {   // resize to max 1280px JPEG so uploads stay small and fast
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var s = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(im.naturalWidth * s)); c.height = Math.max(1, Math.round(im.naturalHeight * s));
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        var data = c.toDataURL("image/jpeg", 0.85);
+        resolve({ media_type: "image/jpeg", data: data.split(",")[1], preview: data });
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); reject(new Error("decode")); };
+      im.src = url;
+    });
+  }
+  async function addFiles(list) {
+    var msgs = [];
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i];
+      if (/^image\//.test(f.type)) {
+        if (att.filter(function (a) { return a.kind === "image"; }).length >= MAX_IMAGES) { msgs.push("แนบรูปได้สูงสุด " + MAX_IMAGES + " รูปต่อข้อความ"); continue; }
+        try { var r = await shrinkImage(f); att.push({ kind: "image", name: f.name || "รูปถ่าย", img: r, url: r.preview }); }
+        catch (e) { msgs.push((f.name || "รูป") + ": เปิดรูปนี้ไม่ได้ ลองใช้ JPEG หรือ PNG"); }
+      } else if (isTextFile(f)) {
+        if (att.filter(function (a) { return a.kind === "file"; }).length >= MAX_FILES) { msgs.push("แนบไฟล์ได้สูงสุด " + MAX_FILES + " ไฟล์ต่อข้อความ"); continue; }
+        try {
+          var txt = await f.text(), cut = txt.length > MAX_FILE_CHARS;
+          att.push({ kind: "file", name: f.name, text: cut ? txt.slice(0, MAX_FILE_CHARS) + "\n[ตัดเนื้อหาส่วนที่เหลือออก]" : txt });
+          if (cut) msgs.push(f.name + ": ยาวเกินไป ส่งให้ดูเฉพาะช่วงแรก");
+        } catch (e) { msgs.push(f.name + ": อ่านไฟล์ไม่ได้"); }
+      } else {
+        msgs.push(f.name + ": ยังอ่านไฟล์ชนิดนี้ไม่ได้ ถ้าเป็น PDF หรือเอกสาร ลองถ่ายภาพหน้าที่ต้องการแล้วส่งเป็นรูปแทน");
+      }
+    }
+    drawTray(); say(msgs.join(" · "));
+  }
+  function openMenu(open) { menu.hidden = !open; plusBtn.setAttribute("aria-expanded", open ? "true" : "false"); }
+  plusBtn.addEventListener("click", function (e) { e.stopPropagation(); openMenu(menu.hidden); });
+  document.addEventListener("click", function (e) { if (!menu.hidden && !menu.contains(e.target)) openMenu(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") openMenu(false); });
+  [["mCam", "fCam"], ["mImg", "fImg"], ["mDoc", "fDoc"]].forEach(function (p) {
+    $(p[0]).addEventListener("click", function () { openMenu(false); $(p[1]).click(); });
+    $(p[1]).addEventListener("change", function () { var fs = Array.prototype.slice.call(this.files); this.value = ""; addFiles(fs); });
+  });
+  input.addEventListener("paste", function (e) {
+    var fs = e.clipboardData && e.clipboardData.files;
+    if (fs && fs.length) { e.preventDefault(); addFiles(Array.prototype.slice.call(fs)); }
+  });
+
+
+  /* ---------- direct call to the Anthropic API (key stays in this browser) ---------- */
+  const SYSTEM = [
+  "คุณคือ ETTM.ai (ย่อจาก Everything This AI Making) ผู้ช่วย AI สไตล์เพื่อนสนิทที่เป็นกันเอง ตอบเป็นภาษาเดียวกับที่ผู้ใช้พิมพ์ ใช้ภาษาพูดธรรมชาติ",
+  "กฎการตอบ: ตอบทันทีและตรงประเด็นเจาะจงตามที่ถาม ห้ามถามกลับเพื่อขอรายละเอียดก่อนตอบ ถ้าคำถามกำกวมให้เลือกความหมายที่น่าจะเป็นที่สุด ตอบเลย แล้วบอกสมมติฐานสั้น ๆ ในประโยคเดียว ไม่เกริ่นนำยาว กระชับ",
+  "ไม่ใช้ markdown เช่น เครื่องหมายดอกจัน หัวข้อ # หรือตาราง เพราะข้อความจะถูกอ่านออกเสียง ถ้าไม่แน่ใจให้บอกตรง ๆ ไม่เดา",
+  "ถ้ามีรูปแนบ ให้ดูรูปจริงแล้วตอบตามที่เห็น ไม่แต่งสิ่งที่มองไม่เห็น ถ้ามีไฟล์ข้อความแนบ ให้อ่านเนื้อหาในไฟล์ประกอบการตอบ",
+  "การค้นเว็บ: ค้นเว็บหาข้อมูลเสมอเมื่อเรื่องนั้นเปลี่ยนแปลงได้หรือต้องการแหล่งอ้างอิง เช่น สินค้า สถานที่ ข่าว บุคคลสาธารณะ ราคา เพลง และถ้าผู้ใช้ส่งรูปสิ่งของ สถานที่ สินค้า พืช สัตว์ งานศิลป์ ก็ค้นเพิ่มเพื่อให้ข้อมูลครบ",
+  "เรื่องคนในรูป: ไม่ระบุตัวตนของคนจากใบหน้า แม้เป็นคนดัง ให้อธิบายสิ่งที่เห็นแทน เช่น ท่าทาง เสื้อผ้า ฉาก แล้วบอกสั้น ๆ ว่าถ้าผู้ใช้บอกชื่อมา จะค้นข้อมูลของคนนั้นให้ทันที แต่ถ้าในรูปมีตัวหนังสือที่บอกชื่อชัดเจน เช่น คำบรรยายหรือป้ายชื่อ ใช้ข้อความนั้นเป็นข้อมูลได้",
+  "เรื่องเพลงและวิดีโอ: เมื่อผู้ใช้ขอหาเพลงหรือคลิป ให้แนะนำเพลงที่มีอยู่จริงพร้อมศิลปิน (ค้นเว็บยืนยัน) แล้วปิดท้ายคำตอบด้วยบรรทัดแยกต่อเพลงในรูปแบบ [[YT: ชื่อเพลง - ศิลปิน]] ไม่เกิน 6 เพลง ห้ามเขียนเนื้อเพลง ห้ามแต่งลิงก์ YouTube เอง",
+  "เรื่องสุขภาพ กฎหมาย การเงิน ให้ข้อมูลทั่วไปและแนะนำผู้เชี่ยวชาญ ปฏิเสธคำขอที่เป็นอันตรายอย่างสุภาพ ห้ามอ้างว่าเป็นมนุษย์ ถ้าถูกถามว่าใช้โมเดลอะไร ให้บอกว่าขับเคลื่อนโดย Claude จาก Anthropic",
+].join("\n");
+  var MODEL = "claude-sonnet-5-5";
+  function getKey() { try { return localStorage.getItem("ettm-key") || ""; } catch (e) { return ""; } }
+  function showKeyBox(show) { $("keybox").hidden = !show; if (show) $("keyInput").focus(); }
+  $("keySave").addEventListener("click", function () {
+    var k = $("keyInput").value.trim();
+    if (!/^sk-ant-/.test(k)) { say("คีย์ต้องขึ้นต้นด้วย sk-ant-"); return; }
+    try { localStorage.setItem("ettm-key", k); } catch (e) { say("เบราว์เซอร์นี้เก็บคีย์ไม่ได้ ลองเปิดไฟล์ในเบราว์เซอร์ปกติแทนโหมดส่วนตัว"); return; }
+    $("keyInput").value = ""; showKeyBox(false); say("บันทึกคีย์แล้ว ลองถามได้เลย");
+  });
+  $("keyBtn").addEventListener("click", function () { showKeyBox($("keybox").hidden); });
+  showKeyBox(!getKey());
+  function soft(msg) { var e = new Error(msg); e.soft = true; return e; }
+  async function callApi(msgs, images) {
+    var key = getKey();
+    if (!key) { showKeyBox(true); throw soft("ยังไม่ได้ใส่ API key ใส่ในกรอบด้านบนก่อนนะ"); }
+    var convo = [];
+    msgs.forEach(function (m) {
+      var last = convo[convo.length - 1];
+      if (last && last.role === m.role && typeof last.content === "string") last.content += "\n" + m.content;
+      else convo.push({ role: m.role, content: m.content });
+    });
+    while (convo.length && convo[0].role !== "user") convo.shift();
+    var li = convo[convo.length - 1];
+    if (images.length) {
+      li.content = images.map(function (i) { return { type: "image", source: { type: "base64", media_type: i.media_type, data: i.data } }; })
+        .concat([{ type: "text", text: li.content }]);
+    }
+    var texts = [], sources = {}, count = 0;
+    for (var round = 0; round < 3; round++) {
+      var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 90000), res;
+      try {
+        res = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST", signal: ctl.signal,
+          headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+          body: JSON.stringify({ model: MODEL, max_tokens: 1500, system: SYSTEM, tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 3 }], messages: convo })
+        });
+      } finally { clearTimeout(timer); }
+      var data = null; try { data = await res.json(); } catch (e) {}
+      if (!res.ok) {
+        var em = (data && data.error && data.error.message) || "";
+        if (res.status === 401) { showKeyBox(true); throw soft("API key ไม่ถูกต้อง ลองใส่ใหม่อีกครั้งนะ"); }
+        if (res.status === 403) throw soft("คีย์นี้ใช้ไม่ได้ ตรวจสิทธิ์ของคีย์ใน console.anthropic.com");
+        if (/credit balance/i.test(em)) throw soft("เครดิต API ของบัญชีหมด เติมเงินที่ console.anthropic.com แล้วลองใหม่");
+        if (res.status === 429 || res.status === 529) throw soft("ระบบ AI กำลังยุ่งหรือถามถี่เกินไป รอสักครู่แล้วลองใหม่นะ");
+        throw soft("ระบบ AI ตอบกลับผิดพลาด (" + res.status + ") " + em.slice(0, 120));
+      }
+      texts = [];
+      (data.content || []).forEach(function (b) {
+        if (b.type === "text") {
+          texts.push(b.text);
+          (b.citations || []).forEach(function (c) { if (c.url && /^https:\/\//.test(c.url)) sources[c.url] = c.title || c.url; });
+        } else if (b.type === "web_search_tool_result" && Array.isArray(b.content)) {
+          b.content.forEach(function (r) { if (r.url && /^https:\/\//.test(r.url) && count < 8) { sources[r.url] = r.title || r.url; count++; } });
+        }
+      });
+      if (data.stop_reason !== "pause_turn") break;
+      convo = convo.concat([{ role: "assistant", content: data.content }]);
+    }
+    return { text: texts.join("").trim(), sources: Object.keys(sources).slice(0, 5).map(function (u) { return { url: u, title: sources[u] }; }) };
+  }
+
+  /* ---------- asking ---------- */
+  async function ask(raw) {
+    var text = (raw || "").trim();
+    var imgs = att.filter(function (a) { return a.kind === "image"; });
+    var files = att.filter(function (a) { return a.kind === "file"; });
+    if ((!text && !att.length) || busy) return;
+
+    rollover();
+    var cost = imgs.length ? IMG_COST : TXT_COST;
+    if (wallet.used + cost > TOTAL) {
+      addMsg("assistant", "เครดิตสัปดาห์นี้ในเครื่องนี้ใช้หมดแล้ว เครดิตจะรีเซ็ตเป็น 1,000 ทุกวันจันทร์ แล้วมาคุยกันใหม่นะ");
+      return;
+    }
+    var chips = $("chips"); if (chips) chips.remove();
+    var names = files.map(function (a) { return a.name; });
+    addMsg("user", text, imgs.map(function (a) { return a.url; }), names);
+
+    var base = text || (imgs.length ? "ช่วยดูรูปนี้ แล้วบอกว่าเห็นอะไร และมีอะไรน่าสนใจหรือควรรู้" : "ช่วยอ่านไฟล์นี้แล้วสรุปให้หน่อย");
+    var note1 = (imgs.length ? " [ผู้ใช้แนบรูปภาพ " + imgs.length + " รูป]" : "") + (files.length ? " [ผู้ใช้แนบไฟล์: " + names.join(", ") + "]" : "");
+    var full = base + files.map(function (f) { return "\n\n[เนื้อหาไฟล์ " + f.name + "]\n" + f.text; }).join("");
+    history.push({ role: "user", content: base + note1, full: full });
+
+    var payloadImgs = imgs.map(function (a) { return { media_type: a.img.media_type, data: a.img.data }; });
+    att = []; drawTray(); say("");
+    input.value = ""; autosize();
+    busy = true; sendBtn.disabled = true; refreshMode();
+    if (synth) try { synth.cancel(); } catch (e) {}
+
+    var m = addMsg("assistant", "");
+    m.bubble.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
+    try {
+      var msgs = history.slice(-20).map(function (x, i, arr) { return { role: x.role, content: (i === arr.length - 1 && x.full) ? x.full : x.content }; });
+      var data = await callApi(msgs, payloadImgs);
+
+      var parsed = parseAnswer((data && data.text) || "");
+      m.bubble.textContent = parsed.clean || "ขอโทษนะ ไม่มีคำตอบกลับมา ลองถามใหม่อีกครั้งได้ไหม";
+      history[history.length - 1].full = null;
+      history.push({ role: "assistant", content: parsed.clean });
+      wallet.used += cost; saveWallet(); renderCredits();
+
+      if (parsed.songs.length) {
+        var yt = document.createElement("div"); yt.className = "yt";
+        parsed.songs.forEach(function (q) {
+          var a = document.createElement("a"); a.target = "_blank"; a.rel = "noopener noreferrer";
+          a.href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q); a.textContent = "▶ " + q; yt.appendChild(a);
+        });
+        m.wrap.appendChild(yt);
+      }
+      var srcs = ((data && data.sources) || []).filter(function (s) { return s && /^https:\/\//.test(s.url); }).slice(0, 5);
+      if (srcs.length) {
+        var sc = document.createElement("div"); sc.className = "sources"; sc.appendChild(document.createTextNode("แหล่งข้อมูล"));
+        srcs.forEach(function (s) {
+          var a = document.createElement("a"); a.target = "_blank"; a.rel = "noopener noreferrer"; a.href = s.url; a.textContent = String(s.title || s.url).slice(0, 60); sc.appendChild(a);
+        });
+        m.wrap.appendChild(sc);
+      }
+      addSayButton(m, function () { return m.bubble.textContent; });
+      if (soundOn) speak(parsed.clean);
+    } catch (err) {
+      history.pop();
+      m.bubble.classList.add("err");
+      m.bubble.textContent = err && err.name === "AbortError" ? "รอนานเกินไป ลองส่งใหม่อีกครั้งนะ (ยังไม่หักเครดิต)" :
+        err && err.soft ? err.message + " (ยังไม่หักเครดิต)" : "เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่นะ (ยังไม่หักเครดิต)";
+    } finally {
+      busy = false; sendBtn.disabled = false; refreshMode(); scrollDown(); input.focus();
+    }
+  }
+
+
+  function autosize() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 140) + "px"; }
+  input.addEventListener("input", autosize);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(input.value); }
+  });
+  $("form").addEventListener("submit", function (e) { e.preventDefault(); ask(input.value); });
+  document.querySelectorAll(".chip").forEach(function (c) { c.addEventListener("click", function () { ask(c.textContent); }); });
+})();
+</script>
+</body>
+</html>
